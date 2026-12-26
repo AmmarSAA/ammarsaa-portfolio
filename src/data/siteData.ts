@@ -3,7 +3,18 @@
 
 import type { StatItem, SocialLink, CosplayItem, VideoItem } from '../types';
 
-export const SITE_CONFIG = {
+// Typed with an annotation, not `as const`: a literal type such as
+// contact: "collab" makes every comparison with another contact type a
+// TypeScript error, and the template's `tsc && vite build` then fails.
+export const SITE_CONFIG: {
+  template: string; handle: string; name: string; tagline: string; bio: string; niche: string;
+  sections: { hero: boolean; about: boolean; portfolio: boolean; videos: boolean; contact: 'collab' | 'newsletter' | 'both' | 'none' };
+  theme: { primaryColor: string; accentColor: string; bgColor: string; style: string };
+  // token: the creator's email, encrypted so only api.z88.tech can read it.
+  // Forms send it back with each message (POST /v1/sites/:handle/contact).
+  contact: { type: 'collab' | 'newsletter' | 'both' | 'none'; token: string };
+} = {
+  "template": "neon",
   "handle": "ammarsaa",
   "name": "Syed Ammar Ahmed",
   "tagline": "Full‑Stack Developer Crafting Modern Web Experiences",
@@ -23,14 +34,9 @@ export const SITE_CONFIG = {
     "style": "cyberpunk-dark"
   },
   "contact": {
-    "email": "founder@z88.tech",
-    "type": "newsletter"
+    "type": "newsletter",
+    "token": "v1.hl0o2Wa1NQcb56gjJIftz6QnEHKIwsjJenxWM3XdJGXuSmIXTdFt0wQRfSs"
   }
-} as const satisfies {
-  handle: string; name: string; tagline: string; bio: string; niche: string;
-  sections: { hero: boolean; about: boolean; portfolio: boolean; videos: boolean; contact: 'collab' | 'newsletter' | 'both' | 'none' };
-  theme: { primaryColor: string; accentColor: string; bgColor: string; style: string };
-  contact: { email: string; type: 'collab' | 'newsletter' | 'both' | 'none' };
 };
 
 export const STATS_DATA: StatItem[] = [

@@ -1,21 +1,25 @@
 import { motion } from 'framer-motion';
 import { Eye, ExternalLink } from 'lucide-react';
 import type { VideoItem } from '../../types';
+import { SOCIAL_LINKS } from '../../data/siteData';
 
 interface VideoPlayerProps {
   video: VideoItem;
 }
 
-// Map video IDs to real YouTube URLs
-const YT_LINKS: Record<string, string> = {
-  v1: 'https://www.youtube.com/@Fai._.malik07',
-  v2: 'https://www.youtube.com/@Fai._.malik07',
-  v3: 'https://www.youtube.com/@Fai._.malik07',
-  v4: 'https://www.youtube.com/@Fai._.malik07',
+// Where a video card links: its own URL, else the creator's YouTube profile.
+const YOUTUBE_PROFILE =
+  SOCIAL_LINKS.find((s) => /youtu/i.test(s.url) || s.icon === 'youtube')?.url ?? '#';
+
+const watchUrl = (video: VideoItem): string => {
+  const u = video.embedUrl ?? '';
+  const id = u.match(/(?:embed\/|v=|youtu\.be\/|shorts\/)([\w-]{6,})/)?.[1];
+  if (id) return `https://www.youtube.com/watch?v=${id}`;
+  return /^https?:\/\//.test(u) ? u : YOUTUBE_PROFILE;
 };
 
 export const VideoPlayer = ({ video }: VideoPlayerProps) => {
-  const ytUrl = YT_LINKS[video.id] ?? 'https://www.youtube.com/@Fai._.malik07';
+  const ytUrl = watchUrl(video);
 
   return (
     <div className="rounded-xl overflow-hidden border border-[#27272A] bg-[#18181B]" role="region" aria-label={`Video: ${video.title}`}>

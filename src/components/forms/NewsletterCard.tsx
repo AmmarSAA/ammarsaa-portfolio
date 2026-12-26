@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, CheckCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { validateEmail } from '../../utils';
+import { validateEmail, contactUrl, contactToken } from '../../utils';
 
 const spring = { type: 'spring' as const, mass: 0.5, stiffness: 120, damping: 14 };
 
@@ -19,15 +19,23 @@ export const NewsletterCard = () => {
     if (!validateEmail(email)) { setError('Invalid email address'); return; }
     setLoading(true);
     try {
-      const res = await fetch('/api/newsletter', {
+      const res = await fetch(contactUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          fromName:  email,
+          fromEmail: email,
+          type:      'newsletter',
+          message:   'Please add me to your newsletter.',
+          token:     contactToken(),
+        }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null) as { error?: string } | null;
         throw new Error(data?.error ?? 'Failed to subscribe');
       }
+      const result = await res.json().catch(() => null) as { sent?: boolean; error?: string } | null;
+      if (result?.sent === false) throw new Error('Failed to subscribe. Please try again later.');
       setSuccess(true);
       setEmail('');
     } catch (err) {

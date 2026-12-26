@@ -4,6 +4,8 @@ import { Send } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { validateEmail } from '../../utils';
 import type { FormData } from '../../types';
+import { SITE_CONFIG } from '../../data/siteData';
+import { contactUrl, contactToken } from '../../utils';
 
 interface CollabFormProps {
   onSuccess: () => void;
@@ -35,15 +37,24 @@ export const CollabForm = ({ onSuccess }: CollabFormProps) => {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(contactUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          fromName:  form.fullName,
+          fromEmail: form.email,
+          type:      'collab',
+          concept:   form.concept,
+          message:   form.message,
+          token:     contactToken(),
+        }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null) as { error?: string } | null;
         throw new Error(data?.error ?? 'Failed to send inquiry');
       }
+      const result = await res.json().catch(() => null) as { sent?: boolean; error?: string } | null;
+      if (result?.sent === false) throw new Error('Failed to send inquiry. Please try again later.');
       setForm(EMPTY);
       setErrors({});
       onSuccess();
@@ -99,7 +110,7 @@ export const CollabForm = ({ onSuccess }: CollabFormProps) => {
           rows={4}
           value={form.message}
           onChange={(e) => update('message', e.target.value)}
-          placeholder="Tell Fai about your collab idea..."
+          placeholder={`Tell ${SITE_CONFIG.name.split(' ')[0]} about your collab idea...`}
           className={`${inputCls('message')} resize-none`}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? 'message-error' : undefined}
